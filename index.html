@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Forever ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Sacramento&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pink: #ffafcc;
+            --accent: #ff5c8a;
+            --bg: #fff1f2;
+            --warm: #fdf5e6;
+            --glass: rgba(255, 255, 255, 0.88);
+            --shadow: 0 15px 35px rgba(255, 175, 204, 0.3);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: #444;
+            overflow-x: hidden;
+            transition: background 1.5s ease;
+        }
+
+        #heart-bg { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .page.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 30px 20px;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        h1, h2, .diary-date { font-family: 'Sacramento', cursive; color: var(--accent); margin: 0; }
+        h1 { font-size: 3rem; margin-bottom: 10px; }
+        h2 { font-size: 2.5rem; margin-bottom: 15px; }
+
+        /* Counter */
+        .counter-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 25px 0; }
+        .counter-box { background: white; padding: 12px 5px; border-radius: 18px; box-shadow: 0 5px 15px rgba(255, 175, 204, 0.15); }
+        .counter-val { font-weight: 700; color: var(--accent); display: block; font-size: 1.2rem; }
+        .counter-label { font-size: 0.6rem; text-transform: uppercase; color: #999; }
+
+        /* Diary */
+        .diary-scroll { max-height: 45vh; overflow-y: auto; padding: 10px; text-align: left; }
+        .diary-card { background: white; padding: 20px; border-radius: 25px; margin-bottom: 20px; border-left: 5px solid var(--pink); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .diary-date { font-size: 1.8rem; display: block; margin-bottom: 5px; }
+        .diary-content { font-size: 0.9rem; line-height: 1.6; color: #555; font-style: italic; }
+
+        /* Slideshow */
+        .slideshow-container { width: 100%; height: 350px; border-radius: 25px; overflow: hidden; border: 6px solid white; box-shadow: var(--shadow); position: relative; margin: 20px 0; background: #eee; }
+        .slide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: 1.2s; object-fit: cover; }
+        .slide.active { opacity: 1; }
+
+        /* Secret Reveal */
+        .secret-reveal { width: 100%; border-radius: 20px; border: 8px solid white; box-shadow: var(--shadow); margin-top: 15px; }
+
+        /* Promise Section */
+        .promise-card { background: rgba(255, 253, 240, 0.9); border: none; text-align: left; padding: 40px 30px; }
+        .promise-line { opacity: 0; transform: translateY(15px); margin-bottom: 20px; font-size: 1rem; line-height: 1.8; color: #5d4037; transition: all 1.2s ease-out; }
+        .promise-line.reveal { opacity: 1; transform: translateY(0); }
+
+        /* UI Elements */
+        button {
+            background: linear-gradient(45deg, var(--pink), var(--accent));
+            border: none; padding: 16px 40px; border-radius: 50px;
+            color: white; font-weight: 600; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 92, 138, 0.3);
+            transition: 0.3s; width: 100%; margin-top: 10px;
+        }
+        button:active { transform: scale(0.95); }
+        input { width: 100%; padding: 16px; border-radius: 50px; border: 2px solid var(--pink); outline: none; text-align: center; font-size: 1rem; background: white; margin-bottom: 10px; }
+
+        .music-control { position: fixed; top: 20px; right: 20px; z-index: 1000; background: white; width: 45px; height: 45px; border-radius: 50%; display: none; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; }
+
+        /* Final Goodbye */
+        #final-overlay { position: fixed; inset: 0; background: black; z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 25px; }
+        .heart-glow { animation: pulse 2s infinite; font-size: 4rem; margin-bottom: 20px; }
+        @keyframes pulse { 0%, 100% { filter: drop-shadow(0 0 5px #fff); } 50% { filter: drop-shadow(0 0 20px var(--accent)); } }
+
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    </style>
+</head>
+
+<body>
+
+<div id="heart-bg"></div>
+<audio id="bgm" loop><source src="music.mp3" type="audio/mpeg"></audio>
+<div class="music-control" id="mBtn" onclick="toggleMusic()">🎵</div>
+
+<!-- PAGE 0: Login -->
+<div class="page active" id="p0">
+    <div class="card" id="loginCard" style="margin-top: 15vh;">
+        <h1>Hello Love ❤️</h1>
+        <p>A year of us, and a lifetime to go. Enter your nickname to begin:</p>
+        <input id="passInput" type="text" placeholder="Type it here...">
+        <button onclick="checkPass()">Unlock Our Story 🔐</button>
+    </div>
+</div>
+
+<!-- PAGE 1: Counter -->
+<div class="page" id="p1">
+    <h1>Our Time Together</h1>
+    <div class="card">
+        <div class="counter-grid">
+            <div class="counter-box"><span class="counter-val" id="d">0</span><span class="counter-label">Days</span></div>
+            <div class="counter-box"><span class="counter-val" id="h">0</span><span class="counter-label">Hrs</span></div>
+            <div class="counter-box"><span class="counter-val" id="m">0</span><span class="counter-label">Min</span></div>
+            <div class="counter-box"><span class="counter-val" id="s">0</span><span class="counter-label">Sec</span></div>
+        </div>
+        <p>From 03 Feb 2025 to Forever</p>
+        <button onclick="go(2)">Our Diary 📖</button>
+    </div>
+</div>
+
+<!-- PAGE 2: Diary -->
+<div class="page" id="p2">
+    <h1>Memory Lane</h1>
+    <div class="card">
+        <div class="diary-scroll">
+            <div class="diary-card"><span class="diary-date">8th October</span><p class="diary-content">"The Hug That Spoke Everything"<br>That hug... it wasn't just a goodbye or a hello. It was as if time stopped and the world went silent. Your arms felt like home.</p></div>
+            <div class="diary-card"><span class="diary-date">17th October</span><p class="diary-content">"Magic in Traditional"<br>You looked breathtaking. The sun-kissed light, the stolen kisses, and the way you looked at me—it was pure magic.</p></div>
+            <div class="diary-card"><span class="diary-date">6th November</span><p class="diary-content">"The Sweetest Meet"<br>The chocolate moment. Playful laughter and warm hugs. Every meeting feels like the first time.</p></div>
+            <div class="diary-card"><span class="diary-date">26th December</span><p class="diary-content">"A Day I'll Never Forget"<br>Our first kiss. 💋 I felt so safe, so reassured, and so deeply loved. I never want to let you go.</p></div>
+        </div>
+        <button onclick="go(3)">See Us 📸</button>
+    </div>
+</div>
+
+<!-- PAGE 3: Slideshow (14 Photos) -->
+<div class="page" id="p3">
+    <h1>Our Best Moments</h1>
+    <div class="card">
+        <div class="slideshow-container">
+            <!-- Ensure these exist in your folder as p1.jpg to p14.jpg -->
+            <img src="p1.jpg" class="slide active" onerror="this.src='https://via.placeholder.com/400x600?text=Photo+1+Missing'">
+            <img src="p2.jpg" class="slide">
+            <img src="p3.jpg" class="slide">
+            <img src="p4.jpg" class="slide">
+            <img src="p5.jpg" class="slide">
+            <img src="p6.jpg" class="slide">
+            <img src="p7.jpg" class="slide">
+            <img src="p8.jpg" class="slide">
+            <img src="p9.jpg" class="slide">
+            <img src="p10.jpg" class="slide">
+            <img src="p11.jpg" class="slide">
+            <img src="p12.jpg" class="slide">
+            <img src="p13.jpg" class="slide">
+            <img src="p14.jpg" class="slide">
+        </div>
+        <button onclick="go(4)">A Secret Memory 🔐</button>
+    </div>
+</div>
+
+<!-- PAGE 4: Secret Photo -->
+<div class="page" id="p4">
+    <h1>Just For You</h1>
+    <div class="card">
+        <img src="secret.jpg" class="secret-reveal" alt="Our Moment" onerror="this.src='https://via.placeholder.com/400x600?text=Secret+Photo+Missing'">
+        <p>My favorite picture of us.</p>
+        <button onclick="go(5)">A Promise Beyond Today 🤍</button>
+    </div>
+</div>
+
+<!-- PAGE 5: Lifetime Promise -->
+<div class="page" id="p5">
+    <h2 style="color: #5d4037; font-size: 2.3rem;">For All My Tomorrows 🤍</h2>
+    <div class="card promise-card">
+        <div class="promise-line">I don’t promise a life of perfection, but I promise a life of presence.</div>
+        <div class="promise-line">I promise to choose you every single day—not just when the sun is shining, but in the quiet, heavy mornings too.</div>
+        <div class="promise-line">I want to grow old with you. I want to see the lines appear around your eyes when you laugh.</div>
+        <div class="promise-line">I will be there in your weakest moments, holding you steady, just as I’ll be there when you’re at your strongest.</div>
+        <div class="promise-line">I want a peaceful life where holding your hand at sixty feels like coming home.</div>
+        <div class="promise-line">I will love you even in the silence. I will stay when things get hard. Because loving you isn't something I do—it's who I am.</div>
+        
+        <p style="font-size: 0.75rem; color: #8d6e63; margin-top: 25px; font-style: italic;">This page isn’t for showing. It’s for keeping.</p>
+        <button style="background:#5d4037" onclick="finalFade()">I Choose You. Always.</button>
+    </div>
+</div>
+
+<div id="final-overlay">
+    <div class="heart-glow">🤍</div>
+    <div id="final-text" style="font-family: 'Dancing Script'; font-size: 1.6rem; line-height: 1.8;"></div>
+</div>
+
+<script>
+const audio = document.getElementById('bgm');
+const mBtn = document.getElementById('mBtn');
+let timerInterval;
+
+// NAVIGATION
+function go(n){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('p'+n).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+
+    if(n === 5) {
+        document.body.style.background = "var(--warm)";
+        audio.volume = 0.4;
+        revealPromise();
+    } else {
+        document.body.style.background = "var(--bg)";
+        audio.volume = 1.0;
+    }
+
+    if(n === 1) startCounter();
+    if(n === 3) startSlideshow();
+}
+
+// LOGIN + MUSIC START
+function checkPass(){
+    const input = document.getElementById('passInput').value.toLowerCase().trim();
+    if(input === "lavvu"){
+        confettiEffect();
+        audio.play().catch(() => {});
+        mBtn.style.display = "flex";
+        go(1);
+    } else {
+        document.getElementById('loginCard').classList.add('shake');
+        setTimeout(() => document.getElementById('loginCard').classList.remove('shake'), 400);
+        alert("Incorrect! Hint: Your nickname ❤️");
+    }
+}
+
+// COUNTER
+function startCounter() {
+    const startDate = new Date("2025-02-03T00:00:00"); 
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        const diff = new Date() - startDate;
+        document.getElementById('d').innerText = Math.floor(diff / 86400000);
+        document.getElementById('h').innerText = Math.floor((diff / 3600000) % 24);
+        document.getElementById('m').innerText = Math.floor((diff / 60000) % 60);
+        document.getElementById('s').innerText = Math.floor((diff / 1000) % 60);
+    }, 1000);
+}
+
+// SLIDESHOW
+let slideIdx = 0;
+let slideTimer;
+function startSlideshow() {
+    const slides = document.querySelectorAll('.slide');
+    if(slideTimer) clearInterval(slideTimer);
+    slideTimer = setInterval(() => {
+        slides[slideIdx].classList.remove('active');
+        slideIdx = (slideIdx + 1) % slides.length;
+        slides[slideIdx].classList.add('active');
+    }, 3000);
+}
+
+// PROMISE REVEAL
+function revealPromise() {
+    const lines = document.querySelectorAll('.promise-line');
+    lines.forEach((line, i) => {
+        setTimeout(() => line.classList.add('reveal'), i * 2500);
+    });
+}
+
+// FINAL GOODBYE
+function finalFade() {
+    if (window.navigator.vibrate) window.navigator.vibrate(100);
+    document.getElementById('final-overlay').style.display = 'flex';
+    const text = "If love is a journey — I don’t want shortcuts.\nI just want you… for the rest of my life. 🤍";
+    const target = document.getElementById('final-text');
+    let i = 0;
+    function type() {
+        if(i < text.length) {
+            target.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i);
+            i++;
+            setTimeout(type, 90);
+        }
+    }
+    setTimeout(type, 1500);
+}
+
+function toggleMusic(){ audio.paused ? audio.play() : audio.pause(); }
+
+// BG HEARTS
+function createHeart(){
+    const h = document.createElement('div');
+    h.innerHTML = '❤️';
+    h.style.cssText = `position:fixed; left:${Math.random()*100}vw; top:110vh; font-size:${Math.random()*20+10}px; opacity:0.3; transition:6s linear; pointer-events:none;`;
+    document.getElementById('heart-bg').appendChild(h);
+    setTimeout(() => { h.style.transform = `translateY(-125vh) rotate(${Math.random()*360}deg)`; h.style.opacity = '0'; }, 100);
+    setTimeout(() => h.remove(), 6000);
+}
+setInterval(createHeart, 500);
+
+// CONFETTI
+function confettiEffect() {
+    for(let i=0; i<30; i++) {
+        const c = document.createElement('div');
+        c.style.cssText = `position:fixed; left:50%; top:50%; width:10px; height:10px; background:${['#ffafcc','#ff5c8a','#ffc8dd'][Math.floor(Math.random()*3)]}; border-radius:50%;`;
+        document.body.appendChild(c);
+        const angle = Math.random()*Math.PI*2;
+        const dist = Math.random()*150+50;
+        c.animate([{transform:'scale(1)',opacity:1},{transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(0)`,opacity:0}], {duration:1000}).onfinish=()=>c.remove();
+    }
+}
+</script>
+
+</body>
+</html>
